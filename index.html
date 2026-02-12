@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;900&family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+    <title>Para sa maldita kong GF!</title>
+    
+    <script src="https://cdn.jsdelivr.net/gh/zyoushuo/Blog/hexo/js/mouse_slide.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/zyoushuo/Blog/hexo/js/clicklove.js"></script>
+
+    <style type="text/css">
+        html, body {
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            background: #101010;
+            position: relative;
+            font-family: "Poppins", sans-serif;
+            overflow: hidden;
+        }
+
+        canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: opacity 1s ease;
+        }
+
+        .namebox {
+            color: #fff;
+            position: absolute;
+            top: 48%; 
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .namebox h1 {
+            margin: 0;
+            font-family: "Pacifico", cursive;
+            font-size: 35px;
+            text-shadow: 0 0 10px #ff16c2;
+        }
+
+        .message {
+            font-family: "Archivo", sans-serif;
+            font-size: 18px;
+            color: #fefefef4;
+            margin-top: 5px;
+            transition: opacity 0.5s;
+        }
+
+        .question-box {
+            position: absolute;
+            top: 85%; 
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+            width: 100%;
+        }
+
+        .btn {
+            font-family: "Poppins", sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            background-color: #ff16c2;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 0 15px;
+            transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(255, 22, 194, 0.4);
+            pointer-events: auto;
+        }
+
+        #response {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 80%;
+            z-index: 110;
+            display: none;
+        }
+
+        #response h2 {
+            color: #ffffff; 
+            font-family: "Pacifico", cursive;
+            font-size: 28px;
+            margin: 0;
+            text-shadow: 0 0 15px #ff16c2;
+            transition: opacity 1s ease;
+        }
+
+        /* INIBAHAN ANG POSISYON: Inibaba pa ng konti */
+        #final-text {
+            position: absolute;
+            top: 75%; /* Dati 70% */
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-family: "Poppins", sans-serif;
+            font-size: 16px;
+            text-align: center;
+            width: 100%;
+            z-index: 120;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        #noButton { position: relative; }
+    </style>
+</head>
+
+<body>
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.discordapp.com/attachments/1470448918222340313/1470450008372543739/TJ_Monterde_-_Ikaw_at_Ako_Lyrics.mp3?ex=698d5109&is=698bff89&hm=fddacfb6dba1c712215b59852ec06b7795e020d2c9b27fd4733426971cb53799&" type="audio/mpeg">
+    </audio>
+
+    <canvas id="pinkboard"></canvas>
+
+    <div class="namebox" id="titleGroup">
+        <h1>Would you be my Valentine?</h1>
+        <p class="message" id="instruction">Pick one: yes or no? 💕</p>
+    </div>
+
+    <div class="question-box" id="btnGroup">
+        <button class="btn" id="yesButton">Yes</button>
+        <button class="btn" id="noButton">No</button>
+    </div>
+
+    <div id="response"></div>
+    <div id="final-text">Happy Valentine's Day, I love you! ❤️</div>
+
+    <script>
+        const yesBtn = document.getElementById('yesButton');
+        const noBtn = document.getElementById('noButton');
+        const music = document.getElementById('bgMusic');
+        const responseDiv = document.getElementById('response');
+        const btnGroup = document.getElementById('btnGroup');
+        const titleGroup = document.getElementById('titleGroup');
+        const canvas = document.getElementById('pinkboard');
+        const finalText = document.getElementById('final-text');
+        
+        let isHeartShape = true;
+
+        const messages = [
+            "I Love you! 💖",
+            "Happy Valentine's love!",
+            "Pindot kapa ng 'No' ha Char HAHAHAHA😘",
+            "Gusto ko lang sabihin sayo na",
+            "Galingan mo palagi and mag iingat ka palagi love",
+            "D man kita ma date at mabigyan ng flowers",
+            "Ginawan nalang kita ng flowers bouquet! ✨"
+        ];
+
+        function playMessageSequence(index) {
+            if (index >= messages.length) {
+                // TAPOS NA MESSAGES
+                isHeartShape = false;
+                canvas.style.opacity = "1";
+                
+                // Lalabas ang message sa ibaba ng flower
+                setTimeout(() => {
+                    finalText.style.opacity = "1";
+                }, 1000);
+                return;
+            }
+
+            responseDiv.innerHTML = `<h2 style="opacity: 0;">${messages[index]}</h2>`;
+            const h2 = responseDiv.querySelector('h2');
+            
+            setTimeout(() => { h2.style.opacity = "1"; }, 100);
+
+            setTimeout(() => {
+                h2.style.opacity = "0";
+                setTimeout(() => {
+                    playMessageSequence(index + 1);
+                }, 1000);
+            }, 3000);
+        }
+
+        noBtn.addEventListener('mouseenter', () => {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        });
+
+        yesBtn.addEventListener('click', () => {
+            music.play().catch(e => console.log("Audio play needs interaction"));
+            btnGroup.style.display = 'none';
+            titleGroup.style.opacity = '0';
+            canvas.style.opacity = "0";
+
+            setTimeout(() => {
+                titleGroup.style.display = 'none';
+                responseDiv.style.display = 'block';
+                playMessageSequence(0);
+            }, 1000);
+        });
+
+        // --- PARTICLE LOGIC ---
+        var settings = { particles: { length: 500, duration: 2, velocity: 100, effect: -0.75, size: 30 } };
+        (function(){var b=0;var c=["ms","moz","webkit","o"];for(var a=0;a<c.length&&!window.requestAnimationFrame;++a){window.requestAnimationFrame=window[c[a]+"RequestAnimationFrame"];window.cancelAnimationFrame=window[c[a]+"CancelAnimationFrame"]||window[c[a]+"CancelRequestAnimationFrame"]}if(!window.requestAnimationFrame){window.requestAnimationFrame=function(h,e){var d=new Date().getTime();var f=Math.max(0,16-(d-b));var g=window.setTimeout(function(){h(d+f)},f);b=d+f;return g}}if(!window.cancelAnimationFrame){window.cancelAnimationFrame=function(d){clearTimeout(d)}}}());
+        var Point = (function() { function Point(x, y) { this.x = x || 0; this.y = y || 0; } Point.prototype.clone = function() { return new Point(this.x, this.y); }; Point.prototype.length = function(l) { if (typeof l == 'undefined') return Math.sqrt(this.x*this.x+this.y*this.y); this.normalize(); this.x*=l; this.y*=l; return this; }; Point.prototype.normalize = function() { var l=this.length(); this.x/=l; this.y/=l; return this; }; return Point; })();
+        var Particle = (function() { function Particle() { this.position = new Point(); this.velocity = new Point(); this.acceleration = new Point(); this.age = 0; } Particle.prototype.initialize = function(x, y, dx, dy) { this.position.x = x; this.position.y = y; this.velocity.x = dx; this.velocity.y = dy; this.acceleration.x = dx * settings.particles.effect; this.acceleration.y = dy * settings.particles.effect; this.age = 0; }; Particle.prototype.update = function(deltaTime) { this.position.x += this.velocity.x * deltaTime; this.position.y += this.velocity.y * deltaTime; this.velocity.x += this.acceleration.x * deltaTime; this.velocity.y += this.acceleration.y * deltaTime; this.age += deltaTime; }; Particle.prototype.draw = function(context, image) { function ease(t) { return (--t) * t * t + 1; } var size = image.width * ease(this.age / settings.particles.duration); context.globalAlpha = 1 - this.age / settings.particles.duration; context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size); }; return Particle; })();
+        var ParticlePool = (function() { var particles, firstActive = 0, firstFree = 0, duration = settings.particles.duration; function ParticlePool(length) { particles = new Array(length); for (var i = 0; i < particles.length; i++) particles[i] = new Particle(); } ParticlePool.prototype.add = function(x, y, dx, dy) { particles[firstFree].initialize(x, y, dx, dy); firstFree++; if (firstFree == particles.length) firstFree = 0; if (firstActive == firstFree) firstActive++; if (firstActive == particles.length) firstActive = 0; }; ParticlePool.prototype.update = function(deltaTime) { var i; if (firstActive < firstFree) { for (i = firstActive; i < firstFree; i++) particles[i].update(deltaTime); } if (firstFree < firstActive) { for (i = firstActive; i < particles.length; i++) particles[i].update(deltaTime); for (i = 0; i < firstFree; i++) particles[i].update(deltaTime); } while (particles[firstActive].age >= duration && firstActive != firstFree) { firstActive++; if (firstActive == particles.length) firstActive = 0; } }; ParticlePool.prototype.draw = function(context, image) { var i; if (firstActive < firstFree) { for (i = firstActive; i < firstFree; i++) particles[i].draw(context, image); } if (firstFree < firstActive) { for (i = firstActive; i < particles.length; i++) particles[i].draw(context, image); for (i = 0; i < firstFree; i++) particles[i].draw(context, image); } }; return ParticlePool; })();
+        (function(canvas) {
+            var context = canvas.getContext('2d'), particles = new ParticlePool(settings.particles.length), particleRate = settings.particles.length / settings.particles.duration, time;
+            
+            function pointOnHeart(t) { return new Point(160 * Math.pow(Math.sin(t), 3), 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25); }
+            function pointOnBouquet(t) { return new Point(120 * Math.cos(t) + 30 * Math.cos(5*t), 120 * Math.sin(t) + 30 * Math.sin(5*t)); }
+
+            function drawParticleImage(color) {
+                var canvas = document.createElement('canvas'), context = canvas.getContext('2d');
+                canvas.width = settings.particles.size; canvas.height = settings.particles.size;
+                context.beginPath();
+                context.arc(settings.particles.size/2, settings.particles.size/2, settings.particles.size/4, 0, 2 * Math.PI);
+                context.fillStyle = color;
+                context.fill();
+                var img = new Image(); img.src = canvas.toDataURL(); return img;
+            }
+            
+            var heartImage = drawParticleImage('#ff30c5');
+            var flowerColors = ['#FF69B4', '#FF1493', '#FFFFFF', '#FFD700', '#32CD32'];
+            var flowerImages = flowerColors.map(color => drawParticleImage(color));
+
+            function render() {
+                requestAnimationFrame(render);
+                var newTime = new Date().getTime() / 1000, deltaTime = newTime - (time || newTime); time = newTime;
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                var amount = particleRate * deltaTime;
+                for (var i = 0; i < amount; i++) {
+                    var t = Math.PI - 2 * Math.PI * Math.random();
+                    var pos = isHeartShape ? pointOnHeart(t) : pointOnBouquet(t);
+                    var dir = pos.clone().length(settings.particles.velocity);
+                    particles.add(canvas.width / 2 + pos.x, canvas.height / 2 - pos.y, dir.x, -dir.y);
+                }
+                particles.update(deltaTime);
+                if (isHeartShape) {
+                    particles.draw(context, heartImage);
+                } else {
+                    var randomFlower = flowerImages[Math.floor(Math.random() * flowerImages.length)];
+                    particles.draw(context, randomFlower);
+                }
+            }
+            function onResize() { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+            window.onresize = onResize;
+            setTimeout(function() { onResize(); render(); }, 10);
+        })(canvas);
+    </script>
+</body>
+</html>
